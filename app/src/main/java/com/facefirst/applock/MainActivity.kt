@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.DEBUG) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE) // ekran görüntüsü/son uygulamalar önizlemesi engellenir
         faceEnrolled = faceStore.exists()
         setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+            com.facefirst.applock.ui.AppTheme {
                 Surface(Modifier.safeDrawingPadding()) {
                     val hasPin by repo.hasPin.collectAsState(initial = null)
                     val len by repo.pinLength.collectAsState(initial = 4)

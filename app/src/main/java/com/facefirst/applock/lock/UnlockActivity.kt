@@ -42,7 +42,7 @@ class UnlockActivity : ComponentActivity() {
         target = intent.getStringExtra(EXTRA_PACKAGE) ?: run { goHome(); return }
         setContent {
             BackHandler { if (resetting) resetting = false else goHome() }
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+            com.facefirst.applock.ui.AppTheme {
                 Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
                     val challenge by policies.faceChallenge.collectAsState(initial = null)
                     val ch = challenge

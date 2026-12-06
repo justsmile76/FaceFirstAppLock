@@ -54,6 +54,8 @@ fun PinFlow(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        LockBadge(56.dp)
+        androidx.compose.foundation.layout.Spacer(Modifier.padding(8.dp))
         Text(
             stringResource(
                 when (step) {
