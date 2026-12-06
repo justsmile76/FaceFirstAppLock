@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -179,19 +180,28 @@ fun AppsScreen(
                     val icon by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, app.packageName) {
                         value = InstalledApps.icon(ctx, app.packageName)?.asImageBitmap()
                     }
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    val isLocked = app.packageName in s.locked
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isLocked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        ),
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     ) {
-                        icon?.let { Image(it, null, Modifier.size(40.dp)) } ?: Column(Modifier.size(40.dp)) {}
-                        Text(app.label, Modifier.weight(1f).padding(horizontal = 12.dp))
-                        if (app.packageName in s.locked) {
-                            PolicyMenu(current = s.overrides[app.packageName], allowDefault = true, onPick = { vm.setOverride(app.packageName, it) })
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            icon?.let { Image(it, null, Modifier.size(44.dp).clip(MaterialTheme.shapes.medium)) } ?: Column(Modifier.size(44.dp)) {}
+                            Text(app.label, Modifier.weight(1f).padding(horizontal = 12.dp), fontWeight = FontWeight.Medium, maxLines = 2)
+                            if (isLocked) {
+                                PolicyMenu(current = s.overrides[app.packageName], allowDefault = true, onPick = { vm.setOverride(app.packageName, it) })
+                            }
+                            Switch(
+                                checked = isLocked,
+                                onCheckedChange = { vm.toggle(app.packageName, it) },
+                            )
                         }
-                        Switch(
-                            checked = app.packageName in s.locked,
-                            onCheckedChange = { vm.toggle(app.packageName, it) },
-                        )
                     }
                 }
             }
