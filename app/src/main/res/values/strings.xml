@@ -91,4 +91,16 @@
     <string name="da_label">Cihaz yöneticisi: açıkken uygulama kaldırılamaz (önce buradan PIN ile kapatılmalı).</string>
     <string name="da_explain">FaceFirst Kilit\'in kaldırılmasını engellemek için etkinleştirilir. Kamera, ekran kilidi, veri silme gibi hiçbir cihaz yetkisi kullanılmaz. İstediğin zaman uygulamadan (PIN ile) ya da Ayarlar\'dan kapatabilirsin.</string>
     <string name="da_disable_warning">Cihaz yöneticiliği kapatılırsa uygulama kaldırılabilir hâle gelir.</string>
+    <string name="sec_status">Durum</string>
+    <string name="sec_face">Yüz tanıma</string>
+    <string name="sec_pin">PIN ve kurtarma</string>
+    <string name="sec_security">Gelişmiş güvenlik</string>
+    <string name="sec_apps">Uygulamalar</string>
+    <string name="sec_diag">Teşhis (geliştirici)</string>
+    <string name="challenge_title">Yüksek güvenlik</string>
+    <string name="challenge_desc">Her açılışta rastgele hareket iste: göz kırp, başını çevir, gülümse.</string>
+    <string name="guard_title">Kaldırma koruması</string>
+    <string name="guard_desc">Ayarlar, Play Store ve kaldırma/yükleme penceresi de yüz ya da PIN ister. Kapatmak PIN ister.</string>
+    <string name="da_title">Cihaz yöneticisi</string>
+    <string name="da_desc">Açıkken uygulama kaldırılamaz. Önce buradan PIN ile kapatılmalı.</string>
 </resources>

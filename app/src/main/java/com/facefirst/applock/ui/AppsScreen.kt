@@ -3,6 +3,12 @@ package com.facefirst.applock.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +46,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 
 @Composable
+private fun SectionCard(title: String, accent: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = accent)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
 fun AppsScreen(
     protectionOn: Boolean,
     faceEnrolled: Boolean,
@@ -61,72 +91,80 @@ fun AppsScreen(
     val s by vm.state.collectAsState()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
       item {
-      Column {
-        if (protectionOn) {
-            Text(stringResource(R.string.protection_on), color = MaterialTheme.colorScheme.primary)
-        } else {
-            Text(stringResource(R.string.protection_off), color = MaterialTheme.colorScheme.error)
-            Text(stringResource(R.string.a11y_disclosure), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 4.dp))
-            Text(stringResource(R.string.restricted_hint), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp))
-            TextButton(onClick = onOpenA11ySettings) { Text(stringResource(R.string.open_a11y_settings)) }
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            LockBadge(56.dp)
+            Column {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    pluralStringResource(R.plurals.locked_count, s.totalLocked, s.totalLocked),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        Text(
-            stringResource(if (faceEnrolled) R.string.face_status_on else R.string.face_status_off),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (faceEnrolled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-        )
-        Row {
-            TextButton(onClick = onEnrollFace) { Text(stringResource(if (faceEnrolled) R.string.face_reenroll else R.string.face_enroll)) }
-            if (faceEnrolled) TextButton(onClick = onDeleteFace) { Text(stringResource(R.string.face_delete)) }
+        SectionCard(stringResource(R.string.sec_status), accent = if (protectionOn && s.enabled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error) {
+            if (protectionOn) {
+                Text(stringResource(R.string.protection_on), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.secondary)
+            } else {
+                Text(stringResource(R.string.protection_off), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.a11y_disclosure), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.restricted_hint), style = MaterialTheme.typography.bodySmall)
+                Button(onClick = onOpenA11ySettings) { Text(stringResource(R.string.open_a11y_settings)) }
+            }
+            if (s.enabled) {
+                TextButton(onClick = onRequestDisable) { Text(stringResource(R.string.protection_disable)) }
+            } else {
+                Text(stringResource(R.string.protection_paused), color = MaterialTheme.colorScheme.error)
+                Button(onClick = vm::enable) { Text(stringResource(R.string.protection_resume)) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.policy_global_label), style = MaterialTheme.typography.bodyMedium)
+                PolicyMenu(current = s.global, allowDefault = false, onPick = { vm.setGlobal(it!!) })
+            }
+            Text(stringResource(R.string.limits_info), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.face_challenge), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            Switch(checked = challengeOn, onCheckedChange = onToggleChallenge)
+        SectionCard(stringResource(R.string.sec_face)) {
+            Text(
+                stringResource(if (faceEnrolled) R.string.face_status_on else R.string.face_status_off),
+                fontWeight = FontWeight.SemiBold,
+                color = if (faceEnrolled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onEnrollFace) { Text(stringResource(if (faceEnrolled) R.string.face_reenroll else R.string.face_enroll)) }
+                if (faceEnrolled) OutlinedButton(onClick = onDeleteFace) { Text(stringResource(R.string.face_delete)) }
+            }
+            SwitchRow(stringResource(R.string.challenge_title), stringResource(R.string.challenge_desc), challengeOn, onToggleChallenge)
+            Text(stringResource(R.string.face_rules), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(R.string.face_rules), style = MaterialTheme.typography.bodySmall)
-        Text(
-            pluralStringResource(R.plurals.locked_count, s.totalLocked, s.totalLocked),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            stringResource(if (hasRecoveryCode) R.string.rc_status_on else R.string.rc_status_off),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Row {
-            TextButton(onClick = onChangePin) { Text(stringResource(R.string.change_pin)) }
-            TextButton(onClick = onNewCode) { Text(stringResource(if (hasRecoveryCode) R.string.rc_renew else R.string.rc_create)) }
+        SectionCard(stringResource(R.string.sec_pin)) {
+            Text(
+                stringResource(if (hasRecoveryCode) R.string.rc_status_on else R.string.rc_status_off),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onChangePin) { Text(stringResource(R.string.change_pin)) }
+                OutlinedButton(onClick = onNewCode) { Text(stringResource(if (hasRecoveryCode) R.string.rc_renew else R.string.rc_create)) }
+            }
+        }
+        SectionCard(stringResource(R.string.sec_security)) {
+            SwitchRow(stringResource(R.string.guard_title), stringResource(R.string.guard_desc), guardOn, onToggleGuard)
+            SwitchRow(stringResource(R.string.da_title), stringResource(R.string.da_desc), adminOn, onToggleAdmin)
         }
         if (com.facefirst.applock.BuildConfig.DEBUG) {
             val d by com.facefirst.applock.lock.LockRuntime.diag.collectAsState()
-            Text(
-                "TEŞHİS: servis ${if (d.connected) "bağlı" else "BAĞLI DEĞİL"} · olay ${d.events} · kilitli ${d.lockedCount}\nson: ${d.lastPkg}\nkarar: ${d.decision}",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
+            SectionCard(stringResource(R.string.sec_diag)) {
+                Text(
+                    "servis ${if (d.connected) "bağlı" else "BAĞLI DEĞİL"} · olay ${d.events} · kilitli ${d.lockedCount}\nson: ${d.lastPkg}\nkarar: ${d.decision}",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
         }
-        Text(stringResource(R.string.limits_info), style = MaterialTheme.typography.bodySmall)
-        if (s.enabled) {
-            TextButton(onClick = onRequestDisable) { Text(stringResource(R.string.protection_disable)) }
-        } else {
-            Text(stringResource(R.string.protection_paused), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = vm::enable) { Text(stringResource(R.string.protection_resume)) }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.guard_label), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            Switch(checked = guardOn, onCheckedChange = onToggleGuard)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.da_label), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            Switch(checked = adminOn, onCheckedChange = onToggleAdmin)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.policy_global_label), style = MaterialTheme.typography.bodySmall)
-            PolicyMenu(current = s.global, allowDefault = false, onPick = { vm.setGlobal(it!!) })
-        }
+        Text(stringResource(R.string.sec_apps), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
         OutlinedTextField(
             value = s.query, onValueChange = vm::setQuery, singleLine = true,
             label = { Text(stringResource(R.string.search_hint)) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { vm.setAllVisible(true) }) { Text(stringResource(R.string.lock_all_visible)) }
