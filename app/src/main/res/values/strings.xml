@@ -54,8 +54,8 @@
     <string name="face_smile">Gülümse</string>
     <string name="face_failed">Yüz doğrulanamadı. PIN gir.</string>
     <string name="face_retry">Yüzü tekrar dene</string>
-    <string name="face_status_on">Yüz tanıma: kayıtlı.</string>
-    <string name="face_status_off">Yüz tanıma: kayıtlı değil (yalnızca PIN ile açılır).</string>
+    <string name="face_status_on">Yüzün kayıtlı.</string>
+    <string name="face_status_off">Yüz kayıtlı değil (yalnızca PIN ile açılır).</string>
     <string name="face_enroll">Yüz kaydet</string>
     <string name="face_reenroll">Yüzü yeniden kaydet</string>
     <string name="face_delete">Yüz kaydını sil</string>

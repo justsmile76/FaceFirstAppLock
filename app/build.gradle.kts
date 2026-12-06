@@ -10,8 +10,8 @@ android {
         applicationId = "com.facefirst.applock"
         minSdk = 29
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.5.3"
+        versionCode = 16
+        versionName = "0.5.4"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } // emülatör (x86) ikilileri APK'yı şişirmesin
     }
     buildTypes {

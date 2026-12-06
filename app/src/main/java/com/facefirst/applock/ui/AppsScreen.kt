@@ -112,7 +112,7 @@ fun AppsScreen(
                 Button(onClick = onOpenA11ySettings) { Text(stringResource(R.string.open_a11y_settings)) }
             }
             if (s.enabled) {
-                TextButton(onClick = onRequestDisable) { Text(stringResource(R.string.protection_disable)) }
+                OutlinedButton(onClick = onRequestDisable, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.protection_disable)) }
             } else {
                 Text(stringResource(R.string.protection_paused), color = MaterialTheme.colorScheme.error)
                 Button(onClick = vm::enable) { Text(stringResource(R.string.protection_resume)) }
@@ -129,10 +129,8 @@ fun AppsScreen(
                 fontWeight = FontWeight.SemiBold,
                 color = if (faceEnrolled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onEnrollFace) { Text(stringResource(if (faceEnrolled) R.string.face_reenroll else R.string.face_enroll)) }
-                if (faceEnrolled) OutlinedButton(onClick = onDeleteFace) { Text(stringResource(R.string.face_delete)) }
-            }
+            Button(onClick = onEnrollFace, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (faceEnrolled) R.string.face_reenroll else R.string.face_enroll)) }
+            if (faceEnrolled) OutlinedButton(onClick = onDeleteFace, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.face_delete)) }
             SwitchRow(stringResource(R.string.challenge_title), stringResource(R.string.challenge_desc), challengeOn, onToggleChallenge)
             Text(stringResource(R.string.face_rules), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -141,10 +139,8 @@ fun AppsScreen(
                 stringResource(if (hasRecoveryCode) R.string.rc_status_on else R.string.rc_status_off),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onChangePin) { Text(stringResource(R.string.change_pin)) }
-                OutlinedButton(onClick = onNewCode) { Text(stringResource(if (hasRecoveryCode) R.string.rc_renew else R.string.rc_create)) }
-            }
+            OutlinedButton(onClick = onChangePin, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.change_pin)) }
+            OutlinedButton(onClick = onNewCode, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (hasRecoveryCode) R.string.rc_renew else R.string.rc_create)) }
         }
         SectionCard(stringResource(R.string.sec_security)) {
             SwitchRow(stringResource(R.string.guard_title), stringResource(R.string.guard_desc), guardOn, onToggleGuard)
